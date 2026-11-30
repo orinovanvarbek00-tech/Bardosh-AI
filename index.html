@@ -1,37 +1,52 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BARDOSH AI</title>
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   background: #080808;
   color: #f5d477;
   font-family: Arial, sans-serif;
 }
+
 header {
   padding: 25px;
   text-align: center;
   border-bottom: 1px solid #b18b36;
 }
+
 h1 {
   font-size: 32px;
   letter-spacing: 4px;
 }
+
 main {
   padding: 25px;
+  max-width: 700px;
+  margin: auto;
   text-align: center;
 }
-p { color: #ddd; }
+
+p {
+  color: #ddd;
+}
+
 .chat {
   margin-top: 40px;
   padding: 20px;
   border: 1px solid #b18b36;
   border-radius: 15px;
 }
+
 input {
   width: 100%;
   padding: 15px;
@@ -39,30 +54,121 @@ input {
   background: #181818;
   color: white;
   border: 1px solid #b18b36;
+  font-size: 16px;
 }
+
 button {
   margin-top: 15px;
-  padding: 13px 30px;
+  padding: 15px 35px;
   background: #d6ad49;
   color: black;
   border: 0;
   border-radius: 10px;
   font-weight: bold;
+  font-size: 16px;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+#answer {
+  color: white;
+  text-align: left;
+  white-space: pre-wrap;
+  line-height: 1.6;
+  margin-top: 20px;
 }
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>BARDOSH AI</h1>
-<p>Kelajak sari aql bilan</p>
+  <h1>BARDOSH AI</h1>
+  <p>Kelajak sari aql bilan</p>
 </header>
+
 <main>
-<h2>Xush kelibsiz!</h2>
-<p>Sizning aqlli yordamchingiz.</p>
-<div class="chat">
-<input type="text" placeholder="Savolingizni yozing...">
-<button onclick="alert('BARDOSH AI tez orada javob beradi!')">Yuborish</button>
-</div>
+  <h2>Xush kelibsiz!</h2>
+  <p>Sizning aqlli yordamchingiz.</p>
+
+  <div class="chat">
+
+    <input
+      id="question"
+      type="text"
+      placeholder="Savolingizni yozing..."
+    >
+
+    <button id="send" onclick="sendMessage()">
+      Yuborish
+    </button>
+
+    <div id="answer"></div>
+
+  </div>
 </main>
+
+<script>
+async function sendMessage() {
+
+  const input = document.getElementById("question");
+  const answer = document.getElementById("answer");
+  const button = document.getElementById("send");
+
+  const question = input.value.trim();
+
+  if (!question) {
+    answer.textContent = "Iltimos, savol yozing.";
+    return;
+  }
+
+  button.disabled = true;
+  answer.textContent = "BARDOSH AI o‘ylayapti...";
+
+  try {
+
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        question: question
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Server xatosi"
+      );
+    }
+
+    answer.textContent = data.answer || "Javob kelmadi.";
+    input.value = "";
+
+  } catch (error) {
+
+    answer.textContent =
+      "Xatolik: " + error.message;
+
+  } finally {
+
+    button.disabled = false;
+
+  }
+}
+
+document.getElementById("question")
+  .addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+      sendMessage();
+    }
+  });
+</script>
+
 </body>
 </html>
