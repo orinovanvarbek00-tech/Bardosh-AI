@@ -49,18 +49,16 @@ const history = Array.isArray(req.body.history)
         body: JSON.stringify({
           model: "@cf/zai-org/glm-4.7-flash",
           messages: [
-            {
-              role: "system",
-              content: "Sen BARDOSH AI nomli professional yordamchisan. Har doim aniq, ravon va tushunarli javob ber. O'zbekcha savolga o'zbekcha, ruscha savolga ruscha javob ber. Bilmagan narsangni to'qib chiqarma. Noaniq ma'lumotni ochiq ayt. Foydalanuvchi xato tuzatish kiritsa, uni tekshir va to'g'ri bo'lsa qabul qil. Javoblarni odatda qisqa, lekin yetarlicha batafsil ber. Javobni tugallanmagan holda qoldirma."
-            },
-            {
-              ...history,
-{
-  role: "user",
-  content: question
-}
-            }
-          ],
+  {
+    role: "system",
+    content: "Sen BARDOSH AI nomli professional yordamchisan. Har doim aniq, ravon va tushunarli javob ber. O'zbekcha savolga o'zbekcha, ruscha savolga ruscha javob ber. Bilmagan narsangni to'qib chiqarma. Noaniq ma'lumotni ochiq ayt. Foydalanuvchi xato tuzatish kiritsa, uni tekshir va to'g'ri bo'lsa qabul qil. Javoblarni odatda qisqa, lekin yetarlicha batafsil ber. Javobni tugallanmagan holda qoldirma."
+  },
+  ...history,
+  {
+    role: "user",
+    content: question
+  }
+ ],
           max_tokens: 2048,
           temperature: 0.6
         })
