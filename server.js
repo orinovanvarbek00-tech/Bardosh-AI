@@ -53,7 +53,7 @@ app.post("/api/chat", async (req, res) => {
               content: question
             }
           ],
-          max_tokens: 512,
+          max_tokens: 2048,
           temperature: 0.6
         })
       }
