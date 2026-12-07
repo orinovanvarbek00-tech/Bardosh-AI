@@ -60,7 +60,13 @@ app.post("/api/chat", async (req, res) => {
     );
 
     const data = await response.json();
-
+console.log("CF STATUS:", response.status);
+console.log("CF DATA:", JSON.stringify({
+  success: data.success,
+  errors: data.errors,
+  choices: data.choices,
+  result: data.result
+}));
     if (!response.ok) {
       console.error("Cloudflare xatosi:", response.status, data.errors);
       return res.status(502).json({
