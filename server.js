@@ -1,39 +1,86 @@
 
 const express = require("express");
-
 const app = express();
 
-app.use(express.json());
+app.use(express.json({ limit: "20kb" }));
 app.use(express.static(__dirname));
 
-app.post("/api/chat", (req, res) => {
-  const question = (req.body.question || "").toLowerCase().trim();
+app.post("/api/chat", async (req, res) => {
+  try {
+    const question = (req.body.question || "").trim();
 
-  if (!question) {
-    return res.status(400).json({
-      error: "Savol yozilmadi"
+    if (!question) {
+      return res.status(400).json({
+        error: "Savol yozilmadi"
+      });
+    }
+
+    if (question.length > 4000) {
+      return res.status(400).json({
+        error: "Savol juda uzun"
+      });
+    }
+
+    const token = process.env.CF_API_TOKEN;
+    const accountId = process.env.CF_ACCOUNT_ID;
+
+    if (!token || !accountId) {
+      return res.status(500).json({
+        error: "AI sozlamalari topilmadi"
+      });
+    }
+
+    const response = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/v1/chat/completions`,
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "@cf/zai-org/glm-4.7-flash",
+          messages: [
+            {
+              role: "system",
+              content: "Sen BARDOSH AI nomli aqlli yordamchisan. O'zbekcha savolga o'zbekcha, ruscha savolga ruscha javob ber. Tushunarli va odobli bo'l."
+            },
+            {
+              role: "user",
+              content: question
+            }
+          ],
+          max_tokens: 512,
+          temperature: 0.6
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error("Cloudflare xatosi:", response.status, data.errors);
+      return res.status(502).json({
+        error: "AI hozir javob bera olmadi"
+      });
+    }
+
+    const answer = data.choices?.[0]?.message?.content;
+
+    if (!answer) {
+      return res.status(502).json({
+        error: "AI javobi olinmadi"
+      });
+    }
+
+    res.json({ answer });
+
+  } catch (error) {
+    console.error("Server xatosi:", error.message);
+    res.status(500).json({
+      error: "Serverda xatolik yuz berdi"
     });
   }
-
-  let answer;
-
-  if (question.includes("salom")) {
-    answer = "Assalomu alaykum! Men BARDOSH AI. Sizga qanday yordam beray?";
-  } else if (question.includes("isming")) {
-    answer = "Mening ismim BARDOSH AI. Men sizning aqlli yordamchingizman.";
-  } else if (question.includes("nima qila olasan")) {
-    answer = "Men hozircha suhbatlashish va ayrim savollarga javob berish imkoniyatiga egaman.";
-  } else if (question.includes("rahmat")) {
-    answer = "Arzimaydi! BARDOSH AI doimo yordam berishga tayyor.";
-  } else if (question.includes("yaxshimisan")) {
-    answer = "Rahmat! Men ishlashga tayyorman. Siz-chi?";
-  } else if (question.includes("kim yaratgan")) {
-    answer = "Men BARDOSH AI loyihasiman. Meni siz yaratmoqdasiz!";
-  } else {
-    answer = "Savolingizni qabul qildim. Hozircha demo rejimda ishlayman. Tez orada imkoniyatlarim kengayadi!";
-  }
-
-  res.json({ answer });
 });
 
 const PORT = process.env.PORT || 3000;
