@@ -109,7 +109,7 @@ button:disabled {
 
   </div>
 </main>
-
+let chatHistory = [];
 <script>
 async function sendMessage() {
 
@@ -135,7 +135,9 @@ async function sendMessage() {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        question: question
+  question: question,
+  history: chatHistory
+})
       })
     });
 
@@ -148,6 +150,14 @@ async function sendMessage() {
     }
 
     answer.textContent = data.answer || "Javob kelmadi.";
+  chatHistory.push(
+  { role: "user", content: question },
+  { role: "assistant", content: data.answer }
+);
+
+if (chatHistory.length > 10) {
+  chatHistory = chatHistory.slice(-10);
+}
     input.value = "";
 
   } catch (error) {
