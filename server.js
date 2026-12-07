@@ -11,7 +11,12 @@ app.use(express.static(__dirname));
 app.post("/api/chat", async (req, res) => {
   try {
     const question = (req.body.question || "").trim();
-
+const history = Array.isArray(req.body.history)
+  ? req.body.history.filter(
+      m => ["user", "assistant"].includes(m.role)
+        && typeof m.content === "string"
+    ).slice(-10)
+  : [];
     if (!question) {
       return res.status(400).json({
         error: "Savol yozilmadi"
@@ -49,8 +54,11 @@ app.post("/api/chat", async (req, res) => {
               content: "Sen BARDOSH AI nomli professional yordamchisan. Har doim aniq, ravon va tushunarli javob ber. O'zbekcha savolga o'zbekcha, ruscha savolga ruscha javob ber. Bilmagan narsangni to'qib chiqarma. Noaniq ma'lumotni ochiq ayt. Foydalanuvchi xato tuzatish kiritsa, uni tekshir va to'g'ri bo'lsa qabul qil. Javoblarni odatda qisqa, lekin yetarlicha batafsil ber. Javobni tugallanmagan holda qoldirma."
             },
             {
-              role: "user",
-              content: question
+              ...history,
+{
+  role: "user",
+  content: question
+}
             }
           ],
           max_tokens: 2048,
