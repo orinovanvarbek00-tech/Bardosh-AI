@@ -107,9 +107,10 @@ footer{text-align:center;color:#88764b;padding:25px;font-size:12px}
   window.speechSynthesis.cancel();
 
   const speech = new SpeechSynthesisUtterance(text);
-  speech.lang = "uz-UZ";
-  speech.rate = 1;
-  speech.pitch = 1;
+  speech.lang = "ru-RU";
+speech.volume = 1;
+speech.rate = 0.9;
+speech.pitch = 1;
 
   window.speechSynthesis.speak(speech);
     }
