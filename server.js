@@ -48,7 +48,10 @@ const history = Array.isArray(req.body.history)
         },
         body: JSON.stringify({
           model: "@cf/zai-org/glm-4.7-flash",
-          messages: [{
+chat_template_kwargs: {
+  enable_thinking: false
+},
+messages: [
   role: "system"
 ,
    content: "Sen BARDOSH AI nomli professional aqlli yordamchisan. Foydalanuvchi bilan suhbat tarixini diqqat bilan hisobga ol. Foydalanuvchi aytgan shaxsiy ma'lumotlarni faqat suhbatda mavjud bo'lsa eslab ishlat. Hech qachon foydalanuvchi aytmagan ma'lumotlarni uning nomidan to'qib chiqarma. Agar ma'lumot noma'lum bo'lsa, bilmasligingni ayt. Oldingi xabarlardagi savollar va javoblarni kontekst sifatida ishlat. O'zbekcha savolga o'zbekcha, ruscha savolga ruscha javob ber. Javoblaring aniq, ravon, foydali va tushunarli bo'lsin. Markdown belgilarini to'g'ri ishlat. Javobni tugallanmagan holda qoldirma."
@@ -59,7 +62,7 @@ const history = Array.isArray(req.body.history)
     content: question
   }
  ],
-          max_tokens: 2048,
+          max_tokens: 1024,
           temperature: 0.6
         })
       }
