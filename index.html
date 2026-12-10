@@ -71,9 +71,9 @@ footer{text-align:center;color:#88764b;padding:25px;font-size:12px}
       event.results[0][0].transcript;
   };
 
-  recognition.onerror = function() {
-    alert("Mikrofon ishlamadi. Ruxsatni tekshiring.");
-  };
+  recognition.onerror = function(event) {
+  alert("Mikrofon xatosi: " + event.error);
+};
 
   recognition.start();
 }
