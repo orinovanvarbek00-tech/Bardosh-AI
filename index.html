@@ -48,11 +48,35 @@ footer{text-align:center;color:#88764b;padding:25px;font-size:12px}
 <h3>AUREX AI CHAT</h3>
 <div id="answer">Savolingizni yozing...</div>
 <input id="question" type="text" placeholder="Xabaringizni yozing...">
+<button type="button" onclick="startVoice()">🎙️</button>
 <button id="send" onclick="sendMessage()">Yuborish</button>
 </section>
 </main>
 <footer>POWERED BY AUREX AI</footer>
-<script>
+  <script>
+  function startVoice() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Brauzer ovozli kiritishni qo‘llab-quvvatlamaydi.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "uz-UZ";
+
+  recognition.onresult = function(event) {
+    document.getElementById("question").value =
+      event.results[0][0].transcript;
+  };
+
+  recognition.onerror = function() {
+    alert("Mikrofon ishlamadi. Ruxsatni tekshiring.");
+  };
+
+  recognition.start();
+}
 let chatHistory = JSON.parse(localStorage.getItem("aurex_chat_history_v1") || "[]");
 
 function openChat(){
