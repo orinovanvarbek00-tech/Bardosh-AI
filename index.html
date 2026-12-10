@@ -48,7 +48,7 @@ footer{text-align:center;color:#88764b;padding:25px;font-size:12px}
 <h3>AUREX AI CHAT</h3>
 <div id="answer">Savolingizni yozing...</div>
 <input id="question" type="text" placeholder="Xabaringizni yozing...">
-<button type="button" onclick="startVoice()">🎙️</button>
+<button type="button" id="mic" onclick="startVoice()">🎙️ Mikrofon</button>
 <button id="send" onclick="sendMessage()">Yuborish</button>
 </section>
 </main>
@@ -58,6 +58,8 @@ footer{text-align:center;color:#88764b;padding:25px;font-size:12px}
   const SpeechRecognition =
     window.SpeechRecognition || window.webkitSpeechRecognition;
 
+  const mic = document.getElementById("mic");
+
   if (!SpeechRecognition) {
     alert("Brauzer ovozli kiritishni qo‘llab-quvvatlamaydi.");
     return;
@@ -65,6 +67,12 @@ footer{text-align:center;color:#88764b;padding:25px;font-size:12px}
 
   const recognition = new SpeechRecognition();
   recognition.lang = "uz-UZ";
+  recognition.interimResults = false;
+
+  mic.textContent = "🔴 Tinglayapman...";
+  mic.style.background = "#e53935";
+  mic.style.color = "#ffffff";
+  mic.disabled = true;
 
   recognition.onresult = function(event) {
     document.getElementById("question").value =
@@ -72,8 +80,17 @@ footer{text-align:center;color:#88764b;padding:25px;font-size:12px}
   };
 
   recognition.onerror = function(event) {
-  alert("Mikrofon xatosi: " + event.error);
-};
+    if (event.error !== "aborted") {
+      alert("Mikrofon xatosi: " + event.error);
+    }
+  };
+
+  recognition.onend = function() {
+    mic.textContent = "🎙️ Mikrofon";
+    mic.style.background = "#d9b45c";
+    mic.style.color = "#080808";
+    mic.disabled = false;
+  };
 
   recognition.start();
 }
