@@ -50,9 +50,17 @@ footer{text-align:center;color:#88764b;padding:25px;font-size:12px}
 <input id="question" type="text" placeholder="Xabaringizni yozing...">
 <button type="button" id="mic" onclick="startVoice()">🎙️ Mikrofon</button>
 <button id="send" onclick="sendMessage()">Yuborish</button>
+  testOvoz();
+  <script>
+  function startVoice() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+
 </section>
 </main>
 <footer>POWERED BY AUREX AI</footer>
+  {
   <script>
   function startVoice() {
   const SpeechRecognition =
@@ -108,6 +116,11 @@ footer{text-align:center;color:#88764b;padding:25px;font-size:12px}
   speech.pitch = 1;
 
   window.speechSynthesis.speak(speech);
+    }
+    function testOvoz() {
+  const ovoz = new SpeechSynthesisUtterance("Salom, men AUREX AI");
+  ovoz.lang = "ru-RU";
+  window.speechSynthesis.speak(ovoz);
     }
 let chatHistory = JSON.parse(localStorage.getItem("aurex_chat_history_v1") || "[]");
 
