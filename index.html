@@ -1,18 +1,122 @@
+
 <!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BARDOSH AI</title>
-
+<title>AUREX AI</title>
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:#f5d477;font-family:Arial,sans-serif}
+header{text-align:center;padding:30px 15px;border-bottom:1px solid #705722}
+.logo{font-size:38px;font-weight:900;letter-spacing:6px;color:#e7c56b}
+.tagline{font-size:11px;letter-spacing:3px;color:#a99561;margin-top:8px}
+main{max-width:650px;margin:auto;padding:20px}
+.welcome{text-align:center;margin:25px 0}
+.welcome h2{color:#f5d477}
+.welcome p{color:#aaa}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.module{background:#15130e;border:1px solid #705722;border-radius:14px;padding:22px 10px;text-align:center;color:#f5d477;font-weight:bold;cursor:pointer}
+.module span{display:block;font-size:30px;margin-bottom:10px}
+.chat{margin-top:25px;border:1px solid #705722;border-radius:15px;padding:15px;background:#111}
+.chat h3{text-align:center}
+#answer{min-height:80px;white-space:pre-wrap;color:#eee;line-height:1.5;margin:15px 0}
+input{width:100%;padding:14px;background:#080808;border:1px solid #8a6c2d;border-radius:9px;color:white;font-size:16px}
+button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:9px;background:#d9b45c;color:#080808;font-weight:bold;font-size:16px}
+button:disabled{opacity:.6}
+footer{text-align:center;color:#88764b;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">AUREX</div>
+<div class="tagline">THE FUTURE OF INTELLIGENCE</div>
+</header>
+<main>
+<div class="welcome">
+<h2>Xush kelibsiz!</h2>
+<p>Sizning yangi avlod aqlli yordamchingiz.</p>
+</div>
+<div class="grid">
+<div class="module" onclick="openChat()"><span>💬</span>Chat AI</div>
+<div class="module" onclick="comingSoon('Foto AI')"><span>🖼️</span>Foto AI</div>
+<div class="module" onclick="comingSoon('Ovozli AI')"><span>🎙️</span>Ovozli AI</div>
+<div class="module" onclick="comingSoon('AI Musiqa')"><span>🎵</span>AI Musiqa</div>
+<div class="module" onclick="comingSoon('Matn yozuvchi')"><span>✍️</span>Matn yozuvchi</div>
+</div>
+<section class="chat" id="chat">
+<h3>AUREX AI CHAT</h3>
+<div id="answer">Savolingizni yozing...</div>
+<input id="question" type="text" placeholder="Xabaringizni yozing...">
+<button id="send" onclick="sendMessage()">Yuborish</button>
+</section>
+</main>
+<footer>POWERED BY AUREX AI</footer>
+<script>
+let chatHistory = JSON.parse(localStorage.getItem("bardosh_chat_history") || "[]");
+
+function openChat(){
+document.getElementById("chat").scrollIntoView({behavior:"smooth"});
+document.getElementById("question").focus();
 }
 
-body {
-  margin: 0;
-  background: #080808;
-  color: #f5d477;
-  font-family: Arial, sans-serif;
+function comingSoon(name){
+alert(name + " bo‘limi tez orada ishga tushadi!");
 }
+
+async function sendMessage(){
+const input=document.getElementById("question");
+const answer=document.getElementById("answer");
+const button=document.getElementById("send");
+const question=input.value.trim();
+
+if(!question){
+answer.textContent="Iltimos, savol yozing.";
+return;
+}
+
+button.disabled=true;
+button.textContent="Javob tayyorlanmoqda...";
+answer.textContent="AUREX AI o‘ylayapti...";
+
+try{
+const response=await fetch("/api/chat",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({question:question,history:chatHistory})
+});
+
+const data=await response.json();
+
+if(!response.ok){
+throw new Error(data.error || "Server xatosi");
+}
+
+const reply=data.answer || data.response || data.message || data.choices?.[0]?.message?.content;
+
+if(!reply){
+throw new Error("Javob topilmadi");
+}
+
+answer.textContent=reply;
+
+chatHistory.push(
+{role:"user",content:question},
+{role:"assistant",content:reply}
+);
+
+chatHistory=chatHistory.slice(-10);
+
+localStorage.setItem("bardosh_chat_history",JSON.stringify(chatHistory));
+input.value="";
+
+}catch(error){
+answer.textContent="Xatolik: "+error.message;
+}
+
+button.disabled=false;
+button.textContent="Yuborish";
+}
+</script>
+</body>
+</html>
