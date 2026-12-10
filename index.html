@@ -94,6 +94,21 @@ footer{text-align:center;color:#88764b;padding:25px;font-size:12px}
 
   recognition.start();
 }
+    function speakText(text) {
+  if (!("speechSynthesis" in window)) {
+    alert("Brauzer ovozli javobni qo‘llab-quvvatlamaydi.");
+    return;
+  }
+      
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "uz-UZ";
+  speech.rate = 1;
+  speech.pitch = 1;
+
+  window.speechSynthesis.speak(speech);
+    }
 let chatHistory = JSON.parse(localStorage.getItem("aurex_chat_history_v1") || "[]");
 
 function openChat(){
@@ -140,7 +155,7 @@ throw new Error("Javob topilmadi");
 }
 
 answer.textContent=reply;
-
+speakText(reply);
 chatHistory.push(
 {role:"user",content:question},
 {role:"assistant",content:reply}
