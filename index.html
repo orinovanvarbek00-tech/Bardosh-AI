@@ -53,7 +53,7 @@ footer{text-align:center;color:#88764b;padding:25px;font-size:12px}
 </main>
 <footer>POWERED BY AUREX AI</footer>
 <script>
-let chatHistory = JSON.parse(localStorage.getItem("bardosh_chat_history") || "[]");
+let chatHistory = JSON.parse(localStorage.getItem("aurex_chat_history_v1" || "[]");
 
 function openChat(){
 document.getElementById("chat").scrollIntoView({behavior:"smooth"});
@@ -107,7 +107,7 @@ chatHistory.push(
 
 chatHistory=chatHistory.slice(-10);
 
-localStorage.setItem("bardosh_chat_history",JSON.stringify(chatHistory));
+localStorage.setItem("aurex_chat_history_v1" ,JSON.stringify(chatHistory));
 input.value="";
 
 }catch(error){
