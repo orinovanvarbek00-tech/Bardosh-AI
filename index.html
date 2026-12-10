@@ -110,7 +110,9 @@ button:disabled {
   </div>
 </main>
 <script>
-  let chatHistory = [];
+  let chatHistory = JSON.parse(
+  localStorage.getItem("bardosh_chat_history") || "[]"
+);
   
 async function sendMessage() {
 
@@ -154,7 +156,10 @@ async function sendMessage() {
   { role: "user", content: question },
   { role: "assistant", content: data.answer }
 );
-
+localStorage.setItem(
+  "bardosh_chat_history",
+  JSON.stringify(chatHistory)
+);
 if (chatHistory.length > 10) {
   chatHistory = chatHistory.slice(-10);
 }
